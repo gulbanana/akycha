@@ -15,7 +15,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddCascadingAuthenticationState();
 
 builder.Services.AddDbContextFactory<FactoryContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString(nameof(FactoryContext))));
+    options.UseSqlite(builder.Configuration.GetConnectionString(nameof(FactoryContext))));
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
