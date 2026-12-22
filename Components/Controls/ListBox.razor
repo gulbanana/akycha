@@ -76,5 +76,13 @@
                 </button>
             }
         }
+
+        @if (loaded && models.Count == 0 && AddCommand.HasDelegate)
+        {
+            <header>
+                <span class="title">No items</span>
+                <CommandButton Action="AddCommand">Add</CommandButton>
+            </header>
+        }
     }
 </div>
