@@ -22,22 +22,28 @@ public class Process
             return 0.0;
         }
 
-        var nonUnderclockedMachines = (int)Math.Floor(QuantityMachines);
-        if (nonUnderclockedMachines <= 0)
+        if (QuantityMachines <= 0)
         {
             return 0.0;
         }
 
-        // spread shards as evenly as possible
-        var machineShards = new int[nonUnderclockedMachines];
-        for (var shard = 0; shard < PowerShards; shard++)
+        // a fractional quantity represents one additional, underclocked machine
+        var fullMachines = (int)Math.Floor(QuantityMachines);
+        var clockSpeeds = Enumerable.Repeat(100.0, fullMachines).ToList();
+        var remainder = QuantityMachines - fullMachines;
+        if (remainder > 0)
         {
-            machineShards[shard % nonUnderclockedMachines]++;
+            clockSpeeds.Add(remainder * 100.0);
         }
 
-        var machinePower = machineShards.Select(s => Recipe.Machine.CalculateUsage(100 + s * 50));
+        // spread shards evenly across full machines, using the underclocked one only if there are no others
+        var shardableMachines = Math.Max(fullMachines, 1);
+        for (var shard = 0; shard < PowerShards; shard++)
+        {
+            clockSpeeds[shard % shardableMachines] += 50.0;
+        }
 
-        var totalPower = machinePower.Sum();
+        var totalPower = clockSpeeds.Sum(Recipe.Machine.CalculateUsage);
         if (IsAmplified)
         {
             totalPower *= 4.0;
