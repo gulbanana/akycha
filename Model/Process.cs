@@ -23,19 +23,19 @@ public class Process
         }
 
         var nonUnderclockedMachines = (int)Math.Floor(QuantityMachines);
-        var machineShards = new int[nonUnderclockedMachines];
-        var machinePower = new double[nonUnderclockedMachines];
-
-        var totalShards = PowerShards;
-        var currentMachine = 0;
-        while (totalShards > 0)
+        if (nonUnderclockedMachines <= 0)
         {
-            machineShards[currentMachine]++;
-            currentMachine %= nonUnderclockedMachines;
-            totalShards--;
+            return 0.0;
         }
 
-        machinePower = machineShards.Select(s => Recipe.Machine.CalculateUsage(100 + s * 50)).ToArray();
+        // spread shards as evenly as possible
+        var machineShards = new int[nonUnderclockedMachines];
+        for (var shard = 0; shard < PowerShards; shard++)
+        {
+            machineShards[shard % nonUnderclockedMachines]++;
+        }
+
+        var machinePower = machineShards.Select(s => Recipe.Machine.CalculateUsage(100 + s * 50));
 
         var totalPower = machinePower.Sum();
         if (IsAmplified)
