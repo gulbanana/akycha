@@ -91,6 +91,8 @@
         {
             process.Recipe = alternates.Last();
         }
+
+        UOW.NotifyChanged();
     }
 
     private void NextAlternate(Process process, List<Recipe> alternates)
@@ -109,6 +111,8 @@
         {
             process.Recipe = alternates.First();
         }
+
+        UOW.NotifyChanged();
     }
 }
 
